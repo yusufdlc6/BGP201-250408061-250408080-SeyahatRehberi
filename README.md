@@ -2,15 +2,17 @@
 
 BGP 201 Mobil Programlama dönem projesi (Seyahat ve Şehir Rehberi kategorisi, 2 kişilik grup).
 
+[Akış şeması](AKIS_SEMASI.md) · [Çalıştırma ve test notları](NOTLAR.md) · [Gereksinimler](requirements.txt) · [Örnek çıktılar](outputs/)
+
 ## Görev dağılımı
 
-### 250408061 Muhammed Yusuf Deliceoğlu
+### Arayüz ve kullanıcı deneyimi
 
 - Uygulamanın görsel tasarımını (renkler, menüler ve ekran yerleşimleri) hazırlamak.
 - Kullanıcıların uygulamayı kolay ve rahat bir şekilde kullanabilmesini (UX) sağlamak.
 - Tasarımları kodlayarak ekranlar arası geçişleri oluşturmak.
 
-### 250408080 Aziz Can Bağci
+### Günlük, medya ve şehir içerikleri
 
 - Kullanıcıların gezi notları alıp günlük tutabileceği sistemi kurmak.
 - Fotoğraf ekleme, galeri oluşturma ve medya yönetimini sağlamak.
@@ -58,7 +60,7 @@ Kullanıcı şehir seçer, gezmek ve yemek istediği yerleri işaretler, gün sa
 Gerekenler: Node.js LTS ve telefonda SDK 58 destekleyen Expo Go.
 
 ```bash
-npm install
+npm ci
 npx expo start
 ```
 

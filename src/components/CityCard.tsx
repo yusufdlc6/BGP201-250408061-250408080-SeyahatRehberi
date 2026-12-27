@@ -39,7 +39,7 @@ const useStyles = createStyles((colors) => ({
     overflow: 'hidden',
   },
   pressed: { opacity: 0.8 },
-  photo: { height: 160 },
+  photo: { width: '100%', aspectRatio: 16 / 9, maxHeight: 280 },
   body: { padding: SPACING.lg, gap: SPACING.xs },
   name: { fontSize: FONT_SIZE.xl, fontWeight: FONT_WEIGHT.bold, color: colors.text },
   country: { fontSize: FONT_SIZE.sm, fontWeight: FONT_WEIGHT.medium, color: colors.primary },

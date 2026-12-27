@@ -41,7 +41,7 @@ const useStyles = createStyles((colors) => ({
     overflow: 'hidden',
   },
   pressed: { opacity: 0.8 },
-  photo: { width: 112 },
+  photo: { width: '30%', maxWidth: 112 },
   body: { flex: 1, padding: SPACING.md, gap: SPACING.xs },
   title: { fontSize: FONT_SIZE.lg, fontWeight: FONT_WEIGHT.bold, color: colors.text },
   text: { fontSize: FONT_SIZE.sm, color: colors.muted },

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback } from 'react';
+import { useLoad } from './useLoad';
 import { fetchWeather } from '../services/api';
 import type { City, WeatherReport } from '../types';
 
@@ -10,26 +11,13 @@ interface WeatherState {
 }
 
 export function useWeather(city: City | undefined): WeatherState {
-  const [weather, setWeather] = useState<WeatherReport | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const reload = useCallback(async () => {
-    if (!city) return;
-    setLoading(true);
-    setError(null);
-    try {
-      setWeather(await fetchWeather(city.latitude, city.longitude));
-    } catch {
-      setError('Hava durumu alınamadı.');
-    } finally {
-      setLoading(false);
-    }
-  }, [city]);
-
-  useEffect(() => {
-    void reload();
-  }, [reload]);
+  const load = useCallback(
+    () => city ? fetchWeather(city.latitude, city.longitude) : Promise.resolve(null),
+    [city],
+  );
+  const { data: weather, loading, error, reload } = useLoad<WeatherReport | null>(
+    load, null, 'Hava durumu alınamadı.',
+  );
 
   return { weather, loading, error, reload };
 }

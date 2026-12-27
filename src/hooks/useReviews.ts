@@ -1,27 +1,13 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback } from 'react';
+import { useLoad } from './useLoad';
 import { deleteReview, listReviews, saveReview } from '../services/reviews';
 import type { Review } from '../types';
 
 export function useReviews(placeId: string) {
-  const [reviews, setReviews] = useState<Review[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const reload = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      setReviews(await listReviews(placeId));
-    } catch {
-      setError('Yorumlar yüklenemedi.');
-    } finally {
-      setLoading(false);
-    }
-  }, [placeId]);
-
-  useEffect(() => {
-    void reload();
-  }, [reload]);
+  const load = useCallback(() => listReviews(placeId), [placeId]);
+  const { data: reviews, setData: setReviews, loading, error, reload } = useLoad<Review[]>(
+    load, [], 'Yorumlar yüklenemedi.',
+  );
 
   const save = async (review: Review) => {
     await saveReview(review);

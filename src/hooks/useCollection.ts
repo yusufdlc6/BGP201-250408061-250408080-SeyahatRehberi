@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo } from 'react';
+import { useLoad } from './useLoad';
 import type { Store, StoredItem } from '../services/store';
 
 export interface CollectionState<T extends StoredItem> {
@@ -13,25 +14,10 @@ export interface CollectionState<T extends StoredItem> {
 
 /** Bir koleksiyonu yükler ve her işlemden sonra ekrandaki listeyi günceller */
 export function useCollection<T extends StoredItem>(store: Store<T>, uid: string): CollectionState<T> {
-  const [items, setItems] = useState<T[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const reload = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      setItems(await store.list(uid));
-    } catch {
-      setError('Veriler yüklenemedi. Bağlantını kontrol edip tekrar dene.');
-    } finally {
-      setLoading(false);
-    }
-  }, [store, uid]);
-
-  useEffect(() => {
-    void reload();
-  }, [reload]);
+  const load = useCallback(() => store.list(uid), [store, uid]);
+  const { data: items, setData: setItems, loading, error, reload } = useLoad<T[]>(
+    load, [], 'Veriler yüklenemedi. Bağlantını kontrol edip tekrar dene.',
+  );
 
   return useMemo(
     () => ({
@@ -52,6 +38,6 @@ export function useCollection<T extends StoredItem>(store: Store<T>, uid: string
         setItems((list) => list.filter((old) => old.id !== id));
       },
     }),
-    [items, loading, error, reload, store, uid],
+    [items, loading, error, reload, store, uid, setItems],
   );
 }

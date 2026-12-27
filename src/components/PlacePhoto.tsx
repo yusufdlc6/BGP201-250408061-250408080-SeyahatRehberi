@@ -1,7 +1,7 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useMemo, useState } from 'react';
-import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { PLACE_IMAGES } from '../constants/images';
 import { FONT_SIZE } from '../constants/theme';
 import { useTheme } from '../context/ThemeContext';
@@ -20,19 +20,22 @@ const IMAGE_HEADERS = { 'User-Agent': 'SeyahatRehberi/1.0 (Expo React Native)' }
 export default function PlacePhoto({ imageId, style }: PlacePhotoProps) {
   const styles = useStyles();
   const { colors } = useTheme();
-  const [failed, setFailed] = useState(false);
+  const [failedUri, setFailedUri] = useState<string>();
   const uri = PLACE_IMAGES[imageId]?.uri;
   // Aynı nesne kullanılır; yoksa her çizimde görsel yeniden yüklenir
   const source = useMemo(() => ({ uri, headers: IMAGE_HEADERS }), [uri]);
   return (
     <View style={[styles.box, style]}>
-      {uri && !failed ? (
+      {uri && failedUri !== uri ? (
         <Image
+          key={imageId}
+          recyclingKey={imageId}
           source={source}
-          style={styles.image}
+          style={StyleSheet.absoluteFill}
           contentFit="cover"
-          cachePolicy="disk"
-          onError={() => setFailed(true)}
+          contentPosition="center"
+          cachePolicy="memory-disk"
+          onError={() => setFailedUri(uri)}
         />
       ) : (
         <MaterialCommunityIcons name="image-outline" size={FONT_SIZE.xxl} color={colors.muted} />
@@ -42,6 +45,13 @@ export default function PlacePhoto({ imageId, style }: PlacePhotoProps) {
 }
 
 const useStyles = createStyles((colors) => ({
-  box: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden', backgroundColor: colors.primarySoft },
-  image: { width: '100%', height: '100%' },
+  box: {
+    position: 'relative',
+    flexShrink: 0,
+    alignSelf: 'stretch',
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+    backgroundColor: colors.primarySoft,
+  },
 }));

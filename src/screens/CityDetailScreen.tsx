@@ -93,7 +93,7 @@ const useStyles = createStyles((colors) => ({
   screen: { flex: 1 },
   list: { padding: SPACING.lg, gap: SPACING.md },
   header: { gap: SPACING.lg },
-  photo: { height: 200, borderRadius: RADIUS.lg },
+  photo: { width: '100%', aspectRatio: 16 / 9, maxHeight: 280, borderRadius: RADIUS.lg },
   description: { fontSize: FONT_SIZE.md, color: colors.text },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.sm },
   sectionTitle: { marginTop: SPACING.md, fontSize: FONT_SIZE.lg, fontWeight: FONT_WEIGHT.bold, color: colors.text },

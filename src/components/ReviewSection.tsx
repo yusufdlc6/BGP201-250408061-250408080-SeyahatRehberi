@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { FONT_SIZE, FONT_WEIGHT, RADIUS, SPACING } from '../constants/theme';
 import { useAuth } from '../context/AuthContext';
@@ -18,18 +18,16 @@ export default function ReviewSection({ placeId }: { placeId: string }) {
   const styles = useStyles();
   const { user } = useAuth();
   const { reviews, average, loading, error, reload, save, remove } = useReviews(placeId);
-  const [rating, setRating] = useState(0);
-  const [comment, setComment] = useState('');
+  const [draftRating, setRating] = useState<number>();
+  const [draftComment, setComment] = useState<string>();
   const [ratingError, setRatingError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
   const uid = user?.uid ?? '';
   const mine = reviews.find((review) => review.uid === uid);
 
-  useEffect(() => {
-    setRating(mine?.rating ?? 0);
-    setComment(mine?.comment ?? '');
-  }, [mine]);
+  const rating = draftRating ?? mine?.rating ?? 0;
+  const comment = draftComment ?? mine?.comment ?? '';
 
   const handleSave = async () => {
     if (!user) return;
@@ -48,6 +46,8 @@ export default function ReviewSection({ placeId }: { placeId: string }) {
         comment: comment.trim(),
         createdAt: Date.now(),
       });
+      setRating(undefined);
+      setComment(undefined);
     } catch {
       showMessage('Yorum kaydedilemedi', 'Bağlantını kontrol edip tekrar dene.');
     } finally {
@@ -59,6 +59,9 @@ export default function ReviewSection({ placeId }: { placeId: string }) {
     if (!mine || !(await confirmAction('Yorum silinsin mi?', 'Puanın ve yorumun kaldırılacak.', 'Sil'))) return;
     try {
       await remove(mine.id);
+      setRating(undefined);
+      setComment(undefined);
+      setRatingError(null);
     } catch {
       showMessage('Yorum silinemedi', 'Bağlantını kontrol edip tekrar dene.');
     }

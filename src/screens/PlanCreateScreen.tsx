@@ -19,6 +19,10 @@ import { MAX_TRIP_DAYS, validateTitle } from '../utils/validation';
 
 const VISITS_PER_DAY = 3;
 
+function buildTrip(id: string, cityId: string, title: string, startDate: string, places: Place[], dayCount: number) {
+  return { id, cityId, title: title.trim(), startDate, createdAt: Date.now(), ...createPlan(places, dayCount) };
+}
+
 export default function PlanCreateScreen({ navigation, route }: RootScreenProps<'PlanCreate'>) {
   const styles = useStyles();
   const { trips } = useData();
@@ -29,20 +33,18 @@ export default function PlanCreateScreen({ navigation, route }: RootScreenProps<
   const [tripId] = useState(createId);
   const [title, setTitle] = useState(city ? `${city.name} gezisi` : '');
   const [titleError, setTitleError] = useState<string | null>(null);
-  const [startDate, setStartDate] = useState(toIsoDate(new Date()));
+  const [startDate, setStartDate] = useState(() => toIsoDate(new Date()));
   const [dayCount, setDayCount] = useState(Math.min(MAX_TRIP_DAYS, Math.max(1, Math.ceil(visitCount / VISITS_PER_DAY))));
   const [saving, setSaving] = useState(false);
 
-  if (!city || places.length === 0) return <StateView icon="map-marker-off-outline" title="Önce şehirden yer seç" />;
-
   const handleCreate = async () => {
+    if (!city || !places.length || saving) return;
     const error = validateTitle(title);
     setTitleError(error);
     if (error) return;
     setSaving(true);
     try {
-      const plan = createPlan(places, dayCount);
-      await trips.add({ id: tripId, cityId: city.id, title: title.trim(), startDate, createdAt: Date.now(), ...plan });
+      await trips.add(buildTrip(tripId, city.id, title, startDate, places, dayCount));
       navigation.popToTop();
       navigation.navigate('PlanDetail', { tripId });
     } catch {
@@ -50,6 +52,8 @@ export default function PlanCreateScreen({ navigation, route }: RootScreenProps<
       setSaving(false);
     }
   };
+
+  if (!city || places.length === 0) return <StateView icon="map-marker-off-outline" title="Önce şehirden yer seç" />;
 
   return (
     <FormScreen>
